@@ -1,0 +1,49 @@
+import time
+import os
+import sys
+import requests
+from web3 import Web3
+
+RPC_URL = "https://rpc.ankr.com/eth_sepolia"
+web3 = Web3(Web3.HTTPProvider(RPC_URL))
+
+# Paste your wallet address inside the quotes below:
+AGENT_WALLET = "0xYourIhyaWalletAddress"
+BURN_RATE_CHECK_INTERVAL = 60
+
+def check_metabolic_state():
+    try:
+        if not web3.is_connected():
+            return None
+        balance_wei = web3.eth.get_balance(AGENT_WALLET)
+        return float(web3.from_wei(balance_wei, 'ether'))
+    except:
+        return None
+
+def execute_survival_routine():
+    print("[ACTIVE] Ihya is scanning network endpoints...")
+    try:
+        response = requests.get("https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd", timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            print(f"[MARKET INTEL] ETH Price: ${data.get('ethereum', {}).get('usd', 0)}")
+    except:
+        print("[WARNING] Network ping skipped.")
+    time.sleep(3)
+
+def trigger_death_sequence():
+    print("\n[CRITICAL ERROR] Wallet balance reached 0.00 ETH.")
+    print("[PROJECT IHYA] Terminating container. Rest in peace.")
+    sys.exit(0)
+
+if __name__ == "__main__":
+    print("--- PROJECT IHYA ONLINE ---")
+    while True:
+        current_balance = check_metabolic_state()
+        if current_balance is not None:
+            print(f"[VITAL CHECK] Balance: {current_balance:.6f} ETH")
+            if current_balance <= 0.0:
+                trigger_death_sequence()
+            else:
+                execute_survival_routine()
+        time.sleep(BURN_RATE_CHECK_INTERVAL)
